@@ -1,0 +1,7 @@
+{
+  "name": "digimonApp",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
