@@ -1,20 +1,57 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-title>API de Digimon</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-toolbar>
+    <ion-searchbar 
+      [(ngModel)]="searchTerm" 
+      (ionInput)="buscarDigimon()"
+      placeholder="Digite o nome ou ID do Digimon..."
+      debounce="500"
+      [disabled]="isLoading"
+      animated="true"
+      clear-icon="close-circle">
+    </ion-searchbar>
+  </ion-toolbar>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div *ngIf="isLoading" class="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Buscando Digimon...</p>
   </div>
+
+  <div *ngIf="!isLoading && digimons.length === 0 && searchTerm" class="empty-state">
+    <ion-icon name="search-outline" style="font-size: 48px; color: #bdc3c7; margin-bottom: 16px;"></ion-icon>
+    <p>Nenhum resultado encontrado para<br>"{{ searchTerm }}"</p>
+  </div>
+
+  <div *ngIf="!searchTerm" class="empty-state">
+    <ion-icon name="search-outline" style="font-size: 48px; color: #bdc3c7; margin-bottom: 16px;"></ion-icon>
+    <p>Digite o nome ou ID de um Digimon<br>para começar a busca</p>
+  </div>
+
+  <ion-list *ngIf="!isLoading && digimons.length > 0">
+    <ion-item *ngFor="let digimon of digimons" detail="false">
+      <ion-thumbnail slot="start">
+        <img [src]="getFirstImage(digimon)" [alt]="digimon.name" loading="lazy">
+      </ion-thumbnail>
+      <ion-label>
+        <h2>{{ digimon.name }}</h2>
+        <p><strong>ID:</strong> {{ digimon.id }}</p>
+        <p><strong>Nível:</strong> {{ getLevels(digimon) }}</p>
+        <p><strong>Atributo:</strong> {{ getAttributes(digimon) }}</p>
+        <p><strong>Tipo:</strong> {{ getTypes(digimon) }}</p>
+        <p><strong>Campo:</strong> {{ getFields(digimon) }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-alert
+    [isOpen]="showAlert"
+    [message]="alertMessage"
+    [buttons]="['OK']"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
 </ion-content>
